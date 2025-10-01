@@ -1,0 +1,86 @@
+# RL-K8s Orchestrator Configuration
+
+simulation:
+  num_nodes: 10
+  num_initial_pods: 20
+  max_pods: 100
+  node_cpu_capacity: 4.0  # cores
+  node_memory_capacity: 16.0  # GB
+  episode_length: 1000  # timesteps
+  workload_variability: 0.3
+
+state_space:
+  # Cluster-level metrics
+  include_cluster_cpu: true
+  include_cluster_memory: true
+  include_pending_pods: true
+  # Node-level metrics (aggregated)
+  include_node_utilization: true
+  include_node_health: true
+  # Pod-level metrics (aggregated)
+  include_pod_qos: true
+  include_latency_p95: true
+  # Historical window
+  observation_window: 5  # timesteps
+
+action_space:
+  # Scheduling actions
+  scheduling_enabled: true
+  num_nodes_to_consider: 10
+  # Scaling actions
+  scaling_enabled: true
+  scale_min: 0
+  scale_max: 5  # max replicas to add/remove
+  # Resource allocation actions
+  resource_allocation_enabled: true
+  cpu_limits: [0.5, 1.0, 2.0, 4.0]
+  memory_limits: [1.0, 2.0, 4.0, 8.0]
+
+reward:
+  # Multi-objective weights
+  weight_throughput: 0.3
+  weight_latency: 0.3
+  weight_utilization: 0.2
+  weight_sla_adherence: 0.4
+  weight_energy: -0.1
+  # Penalties
+  penalty_pod_failure: -10.0
+  penalty_sla_violation: -20.0
+  penalty_overprovisioning: -5.0
+  # Targets
+  target_utilization: 0.75
+  sla_latency_threshold_ms: 100
+
+training:
+  algorithm: PPO
+  framework: torch
+  num_workers: 4
+  rollout_fragment_length: 200
+  train_batch_size: 4000
+  sgd_minibatch_size: 128
+  num_sgd_iter: 10
+  lr: 0.0003
+  gamma: 0.99
+  lambda: 0.95
+  clip_param: 0.2
+  vf_clip_param: 10.0
+  entropy_coeff: 0.01
+
+safety:
+  enable_constraints: true
+  max_cpu_utilization: 0.95
+  max_memory_utilization: 0.90
+  min_available_nodes: 2
+  fallback_to_default_scheduler: true
+
+kubernetes:
+  kubeconfig_path: ~/.kube/config
+  namespace: rl-orchestrator
+  metrics_interval_sec: 15
+  prometheus_url: http://localhost:9090
+
+deployment:
+  mode: simulation  # simulation | shadow | production
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+  tensorboard_dir: ./tensorboard

@@ -1,0 +1,20 @@
+# Core RL Framework
+ray[rllib]==2.9.0
+gymnasium==0.29.1
+torch==2.1.0
+
+# Kubernetes Client
+kubernetes==28.1.0
+prometheus-api-client==0.5.3
+
+# Data Processing
+numpy==1.24.3
+pandas==2.0.3
+
+# Visualization & Monitoring
+tensorboard==2.15.1
+matplotlib==3.7.2
+
+# Utilities
+pyyaml==6.0.1
+python-dotenv==1.0.0
